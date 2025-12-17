@@ -1,11 +1,16 @@
 using System;
+using Newtonsoft.Json;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using System.IO;
 
 [RequireComponent(typeof(PolygonCollider2D))]
 [RequireComponent(typeof(BoxCollider2D))]
 [RequireComponent(typeof(EnemyAI))]
 public class EnemyEntity : MonoBehaviour
 {
+    private KillCount killCount;
+    static int _counter;
     [SerializeField] private EnemySO enemySO;
 
     public event EventHandler OnTakeHit;
@@ -64,6 +69,17 @@ public class EnemyEntity : MonoBehaviour
             _enemyAI.SetDeathState();
 
             OnDeath?.Invoke(this, EventArgs.Empty);
+
+            _counter += 1;
+
+            if (_counter == 2)
+                SceneManager.LoadScene("EndMenu");
+
+            KillCount.Counter += 1;
+
+            string path = Path.Combine(Application.persistentDataPath, "Save.json");
+            string json = JsonConvert.SerializeObject(killCount, Formatting.Indented);
+            File.WriteAllText(path, json);
         }
     }
 
